@@ -1,0 +1,30 @@
+add_rules("mode.debug", "mode.release")
+
+set_project("cmic")
+set_version("0.0.1")
+set_languages("c17")
+add_requires("raylib")
+-- add_requires("raygui 4.0")
+add_requires("portaudio")
+
+target("cmic")
+    set_kind("binary")
+    set_toolchains("clang")
+    add_files("src/**.c")
+    add_packages("raylib")
+    add_packages("portaudio")
+    add_includedirs("raygui-4.0/src")
+    add_includedirs("raygui-4.0/icons")
+    add_includedirs("kissfft-131.2.0")
+    add_files("kissfft-131.2.0/kiss_fft.c")
+    add_files("kissfft-131.2.0/kiss_fftr.c")
+
+    add_cflags("-Wall", "-Wextra", "-Wpedantic", "-Werror")
+    if is_plat("windows") then
+        add_defines("_CRT_SECURE_NO_WARNINGS")
+    end
+    after_build(function (target)
+        os.mkdir(path.join(target:targetdir(), "assets"))
+        os.cp("raygui-4.0/styles/", path.join(target:targetdir(), "assets"))
+        os.cp("raygui-4.0/icons/", path.join(target:targetdir(), "assets"))
+    end)
